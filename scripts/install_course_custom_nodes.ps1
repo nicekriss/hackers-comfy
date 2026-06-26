@@ -171,12 +171,17 @@ if (-not $hasGit -and (@($courseNodes | Where-Object { $_.source -eq 'git' }).Co
     Write-Log "이 중 일부는 Git 프로그램이 필요해요. 없으면 https://git-scm.com/download/win 에서 설치하세요." "Yellow"
 }
 
-Write-Host ""
-Write-Host "  설치 방식을 골라주세요 (숫자 입력 후 Enter)" -ForegroundColor Cyan
-Write-Host "   [1] 추천 - 강의에 필요한 노드만 설치해요. 지금 쓰던 다른 노드는 그대로 둬요."
-Write-Host "   [2] 정리 - 기존 노드를 전부 백업해 두고, 강의용 노드만 새로 설치해요."
-Write-Host "        (잘 모르겠으면 그냥 1 을 입력하세요)" -ForegroundColor DarkGray
-$mode = if ($NonInteractive) { $Mode } else { (Read-Host "번호 입력 (1 또는 2 / 그냥 Enter = 1)").Trim() }; if ($mode -ne "2") { $mode = "1" }
+if ($NonInteractive) {
+    $mode = $Mode
+    Write-Log "자동 설치 모드: 기존 노드는 유지하고, 강의에 필요한 노드만 버전 고정합니다." "Cyan"
+} else {
+    Write-Host ""
+    Write-Host "  설치 방식을 골라주세요 (숫자 입력 후 Enter)" -ForegroundColor Cyan
+    Write-Host "   [1] 기존 노드는 유지하고, 강의에 필요한 노드만 버전 고정"
+    Write-Host "   [2] 기존 노드를 전부 백업하고, 강의용 노드만 새로 설치"
+    $mode = (Read-Host "번호 입력 (1 또는 2 / Enter = 1)").Trim()
+}
+if ($mode -ne "2") { $mode = "1" }
 $BackupDir = Join-Path $ComfyRoot ("custom_nodes_backup_{0}" -f $Stamp)
 
 if ($mode -eq "2") {
