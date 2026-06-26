@@ -50,7 +50,11 @@ function Read-ComfyRoot { param([string]$Initial)
         }
     }
     if ($NonInteractive) {
-        throw "ComfyUI 경로를 자동으로 찾지 못했습니다. Stability Matrix에서 ComfyUI 0.17.0을 먼저 설치하세요."
+        Write-Log "ComfyUI 경로를 찾지 못했습니다." "Red"
+        Write-Log "먼저 Stability Matrix를 실행하고 Package 화면에서 ComfyUI 0.17.0을 설치하세요." "Yellow"
+        Write-Log "설치 후 이 도구로 돌아와서 1번을 다시 실행하면 됩니다." "Yellow"
+        Write-Log ("찾으려던 기본 경로: {0}" -f $Initial) "Gray"
+        return $null
     }
     while ($true) {
         $p = (Read-Host "ComfyUI 루트 경로를 입력하세요 (예: D:\SM\Packages\ComfyUI 또는 C:\SM\Packages\ComfyUI)").Trim('"').Trim()
@@ -125,6 +129,10 @@ Write-Host "  [주의] 설치 전에 ComfyUI 와 Stability Matrix 를 모두 종
 if (-not $NonInteractive) { Read-Host "  종료했으면 엔터를 누르세요" | Out-Null }
 
 $ComfyRoot = Read-ComfyRoot -Initial $ComfyRoot
+if ([string]::IsNullOrWhiteSpace($ComfyRoot)) {
+    if (-not $NonInteractive) { Read-Host "엔터를 누르면 종료합니다" | Out-Null }
+    exit 1
+}
 $CustomNodesDir = Join-Path $ComfyRoot "custom_nodes"
 if (-not (Test-Path -LiteralPath $CustomNodesDir)) { New-Item -ItemType Directory -Path $CustomNodesDir -Force | Out-Null }
 Write-Log ("ComfyUI 루트: {0}" -f $ComfyRoot) "Green"

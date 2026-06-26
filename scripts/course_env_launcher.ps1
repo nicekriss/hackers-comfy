@@ -35,11 +35,11 @@ $Steps = @(
         Copy = "Stability Matrix에서 ComfyUI 0.17.0을 설치한 뒤, 본체 commit과 커스텀노드 버전을 강의 촬영 환경으로 고정합니다."
         Eyebrow = "STEP 1"
         Action = "ComfyUI 0.17.0 + 커스텀노드 고정"
-        ActionCopy = "Stability Matrix와 ComfyUI를 종료한 뒤 실행하세요. 기존 노드는 백업하고 강의용 버전으로 설치합니다."
+        ActionCopy = "Stability Matrix에서 ComfyUI 0.17.0 설치를 먼저 끝낸 뒤 실행하세요. 실행 전 Stability Matrix와 ComfyUI는 모두 종료합니다."
         Button = "1번 실행하기"
         Script = "scripts\install_course_custom_nodes.ps1"
         Args = @("-NonInteractive", "-Mode", "1")
-        Ready = "> 준비됨`r`n> 1_강의환경_설치하기.bat 과 같은 작업을 실행합니다."
+        Ready = "> 준비됨`r`n> 먼저 Stability Matrix에서 ComfyUI 0.17.0을 설치하세요.`r`n> 설치가 끝나면 Stability Matrix와 ComfyUI를 종료하고 1번을 실행합니다."
     },
     @{
         Title = "설치가 맞게 끝났는지 확인합니다"
