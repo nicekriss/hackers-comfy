@@ -1,0 +1,9 @@
+logs/*
+!logs/.gitkeep
+preview/
+scripts/export_current_comfy_env.ps1
+*.tmp
+*.zip
+*.7z
+*.rar
+__pycache__/
