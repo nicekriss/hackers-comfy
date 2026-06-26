@@ -1,4 +1,4 @@
-# Hackers ComfyUI Course Environment Tool
+﻿# Hackers ComfyUI Course Environment Tool
 
 해커스 ComfyUI 강의 촬영 기준 환경을 재현하기 위한 설치 도구입니다.
 
@@ -10,6 +10,8 @@
    - 예: `D:\SM`, `C:\SM`
 4. Stability Matrix에서 ComfyUI `0.17.0`을 설치합니다.
 5. `1번 실행하기`로 ComfyUI 본체와 커스텀노드 버전을 강의 기준으로 고정합니다.
+   - 포터블 구조에서는 보통 `선택드라이브:\SM\Data\Packages\ComfyUI`에 설치됩니다.
+   - 기존 설치가 있으면 `ComfyUI2`처럼 뒤에 숫자가 붙을 수 있으며, 도구가 자동으로 찾습니다.
 6. `2번 실행하기`로 설치 상태를 확인합니다.
 
 ## 고정 버전

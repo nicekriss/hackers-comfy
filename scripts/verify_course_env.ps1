@@ -25,14 +25,26 @@ function Write-Log { param([string]$Message,[string]$Color="Gray")
     Add-Content -LiteralPath $LogFile -Value $line -Encoding UTF8
 }
 function Get-SmComfyCandidates {
-    $driveCandidates = [System.IO.DriveInfo]::GetDrives() |
-        Where-Object { $_.DriveType -eq [System.IO.DriveType]::Fixed -and $_.IsReady } |
-        ForEach-Object { Join-Path $_.Name "SM\Packages\ComfyUI" }
-    return @($driveCandidates)
+    $candidates = New-Object System.Collections.Generic.List[string]
+    $drives = [System.IO.DriveInfo]::GetDrives() |
+        Where-Object { $_.DriveType -eq [System.IO.DriveType]::Fixed -and $_.IsReady }
+    foreach ($drive in $drives) {
+        $smRoot = Join-Path $drive.Name "SM"
+        foreach ($packageRoot in @((Join-Path $smRoot "Data\Packages"), (Join-Path $smRoot "Packages"))) {
+            $candidates.Add((Join-Path $packageRoot "ComfyUI"))
+            if (Test-Path -LiteralPath $packageRoot) {
+                Get-ChildItem -LiteralPath $packageRoot -Directory -Filter "ComfyUI*" -ErrorAction SilentlyContinue |
+                    ForEach-Object { $candidates.Add($_.FullName) }
+            }
+        }
+    }
+    return @($candidates)
 }
 function Read-ComfyRoot { param([string]$Initial)
     $candidates = @($Initial) + (Get-SmComfyCandidates) + @(
+        (Join-Path $env:APPDATA "StabilityMatrix\Data\Packages\ComfyUI"),
         (Join-Path $env:APPDATA "StabilityMatrix\Packages\ComfyUI"),
+        (Join-Path $env:USERPROFILE "StabilityMatrix\Data\Packages\ComfyUI"),
         (Join-Path $env:USERPROFILE "StabilityMatrix\Packages\ComfyUI"))
     $candidates = @($candidates | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique)
     foreach ($c in $candidates) {

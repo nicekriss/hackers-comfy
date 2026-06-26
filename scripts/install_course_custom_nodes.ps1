@@ -31,15 +31,28 @@ function Write-Log { param([string]$Message,[string]$Color="Gray")
     Add-Content -LiteralPath $LogFile -Value $line -Encoding UTF8
 }
 function Get-SmComfyCandidates {
-    $driveCandidates = [System.IO.DriveInfo]::GetDrives() |
-        Where-Object { $_.DriveType -eq [System.IO.DriveType]::Fixed -and $_.IsReady } |
-        ForEach-Object { Join-Path $_.Name "SM\Packages\ComfyUI" }
-    return @($driveCandidates)
+    $candidates = New-Object System.Collections.Generic.List[string]
+    $drives = [System.IO.DriveInfo]::GetDrives() |
+        Where-Object { $_.DriveType -eq [System.IO.DriveType]::Fixed -and $_.IsReady }
+    foreach ($drive in $drives) {
+        $smRoot = Join-Path $drive.Name "SM"
+        foreach ($packageRoot in @((Join-Path $smRoot "Data\Packages"), (Join-Path $smRoot "Packages"))) {
+            $candidates.Add((Join-Path $packageRoot "ComfyUI"))
+            if (Test-Path -LiteralPath $packageRoot) {
+                Get-ChildItem -LiteralPath $packageRoot -Directory -Filter "ComfyUI*" -ErrorAction SilentlyContinue |
+                    ForEach-Object { $candidates.Add($_.FullName) }
+            }
+        }
+    }
+    return @($candidates)
 }
 function Read-ComfyRoot { param([string]$Initial)
     $candidates = @($Initial) + (Get-SmComfyCandidates) + @(
+        (Join-Path $env:APPDATA "StabilityMatrix\Data\Packages\ComfyUI"),
         (Join-Path $env:APPDATA "StabilityMatrix\Packages\ComfyUI"),
+        (Join-Path $env:USERPROFILE "StabilityMatrix\Data\Packages\ComfyUI"),
         (Join-Path $env:USERPROFILE "StabilityMatrix\Packages\ComfyUI"),
+        (Join-Path $env:USERPROFILE "Documents\StabilityMatrix\Data\Packages\ComfyUI"),
         (Join-Path $env:USERPROFILE "Documents\StabilityMatrix\Packages\ComfyUI"))
     $candidates = @($candidates | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique)
     foreach ($c in $candidates) {
@@ -52,12 +65,13 @@ function Read-ComfyRoot { param([string]$Initial)
     if ($NonInteractive) {
         Write-Log "ComfyUI 경로를 찾지 못했습니다." "Red"
         Write-Log "먼저 Stability Matrix를 실행하고 Package 화면에서 ComfyUI 0.17.0을 설치하세요." "Yellow"
+        Write-Log "포터블 구조라면 보통 SM\Data\Packages\ComfyUI 또는 ComfyUI2 폴더에 설치됩니다." "Yellow"
         Write-Log "설치 후 이 도구로 돌아와서 1번을 다시 실행하면 됩니다." "Yellow"
         Write-Log ("찾으려던 기본 경로: {0}" -f $Initial) "Gray"
         return $null
     }
     while ($true) {
-        $p = (Read-Host "ComfyUI 루트 경로를 입력하세요 (예: D:\SM\Packages\ComfyUI 또는 C:\SM\Packages\ComfyUI)").Trim('"').Trim()
+        $p = (Read-Host "ComfyUI 루트 경로를 입력하세요 (예: D:\SM\Data\Packages\ComfyUI 또는 D:\SM\Packages\ComfyUI)").Trim('"').Trim()
         if (Test-Path -LiteralPath (Join-Path $p "custom_nodes")) { return $p }
         Write-Host "  -> custom_nodes 폴더가 없습니다. 다시 입력하세요." -ForegroundColor Yellow
     }

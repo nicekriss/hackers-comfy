@@ -326,7 +326,7 @@ function Get-InstallRoot {
 }
 
 function Get-ComfyRoot {
-    return (Join-Path (Get-InstallRoot) "Packages\ComfyUI")
+    return (Join-Path (Get-InstallRoot) "Data\Packages\ComfyUI")
 }
 
 function Update-InstallPath {
